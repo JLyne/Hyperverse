@@ -500,9 +500,9 @@ public final class SimpleWorld implements HyperWorld {
     public <T> void removeFlag(final @NonNull WorldFlag<T, ?> flagInstance) {
         this.flagContainer.removeFlag(flagInstance);
     }
-
+    
     @Override
-    public <T> @NonNull T getFlag(final @NonNull Class<? extends WorldFlag<T, ?>> flagClass) {
+    public @NonNull <V, T extends WorldFlag<V, ?>> V getFlag(final @NonNull Class<? extends T> flagClass) {
         return this.flagContainer.getFlag(flagClass).getValue();
     }
 

@@ -128,15 +128,16 @@ public interface HyperWorld {
      * @return Result of unloading
      */
     @NonNull WorldUnloadResult unloadWorld(final boolean saveWorld);
-
+    
     /**
      * Get the value of a flag
      *
      * @param flagClass Flag class
-     * @param <T>       Flag value type
+     * @param <V>       Flag value type
+     * @param <T>       Flag type
      * @return Flag value
      */
-    @NonNull <T> T getFlag(@NonNull Class<? extends WorldFlag<T, ?>> flagClass);
+    @Nullable <V, T extends WorldFlag<V, ?>> V getFlag(final @NonNull Class<? extends T> flagClass);
 
     /**
      * Remove a flag from the world

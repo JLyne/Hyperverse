@@ -42,10 +42,10 @@ public class FlagCommand implements HyperCommand {
 
         // Add each flag as a literal so we can specify the correct argument type for the value
         globalFlagContainer.getFlagMap().values().forEach(f -> {
-            resetNode.then(literal(f.getName()).executes(this::doFlagReset));
-            removeNode.then(literal(f.getName()).executes(this::doFlagRemove));
-            infoNode.then(literal(f.getName()).executes(this::doFlagInfo));
-            setNode.then(literal(f.getName()).then(argument("value", f.getArgumentType()).executes(this::doFlagSet)));
+            resetNode.then(literal(f.getName()).executes(ctx -> doFlagReset(ctx, f)));
+            removeNode.then(literal(f.getName()).executes(ctx -> doFlagRemove(ctx, f)));
+            infoNode.then(literal(f.getName()).executes(ctx -> doFlagInfo(ctx, f)));
+            setNode.then(literal(f.getName()).then(argument("value", f.getArgumentType()).executes(ctx -> doFlagSet(ctx, f))));
         });
 
         return literal("flag")
@@ -72,10 +72,9 @@ public class FlagCommand implements HyperCommand {
         return Messages.commandDescriptionFlag.toString();
     }
     
-    private <T, F extends WorldFlag<T, F>> int doFlagSet(CommandContext<CommandSourceStack> ctx) {
+    private <T, F extends WorldFlag<T, F>> int doFlagSet(CommandContext<CommandSourceStack> ctx, WorldFlag<T, F> flag) {
         CommandSender sender = ctx.getSource().getSender();
         HyperWorld world = ctx.getArgument("world", HyperWorld.class);
-        @SuppressWarnings("unchecked") WorldFlag<T, F> flag = ctx.getArgument("flag", WorldFlag.class);
         T value = ctx.getArgument("value", flag.valueClass());
 
         try {
@@ -97,10 +96,9 @@ public class FlagCommand implements HyperCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private <T> int doFlagReset(CommandContext<CommandSourceStack> ctx) {
+    private <T> int doFlagReset(CommandContext<CommandSourceStack> ctx, WorldFlag<T, ?> flag) {
         CommandSender sender = ctx.getSource().getSender();
         HyperWorld world = ctx.getArgument("world", HyperWorld.class);
-        @SuppressWarnings("unchecked") WorldFlag<T, ?> flag = ctx.getArgument("flag", WorldFlag.class);
 
         final WorldFlag<?, ?> toSet;
         if (flag.getClass() == EndFlag.class) {
@@ -138,10 +136,9 @@ public class FlagCommand implements HyperCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private <T> int doFlagRemove(CommandContext<CommandSourceStack> ctx) {
+    private <T> int doFlagRemove(CommandContext<CommandSourceStack> ctx, WorldFlag<T, ?> flag) {
         CommandSender sender = ctx.getSource().getSender();
         HyperWorld world = ctx.getArgument("world", HyperWorld.class);
-        @SuppressWarnings("unchecked") WorldFlag<T, ?> flag = ctx.getArgument("flag", WorldFlag.class);
 
         world.removeFlag(flag);
         MessageUtil.sendMessage(sender, Messages.messageFlagRemoved);
@@ -149,12 +146,11 @@ public class FlagCommand implements HyperCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private <T> int doFlagInfo(CommandContext<CommandSourceStack> ctx) {
+    private <T> int doFlagInfo(CommandContext<CommandSourceStack> ctx, WorldFlag<T, ?> flag) {
         CommandSender sender = ctx.getSource().getSender();
         HyperWorld world = ctx.getArgument("world", HyperWorld.class);
-        @SuppressWarnings("unchecked") WorldFlag<T, ?> flag = ctx.getArgument("flag", WorldFlag.class);
 
-        final String value = String.valueOf(world.getFlag((Class<? extends WorldFlag<T, ?>>) flag.getClass()));
+        final String value = String.valueOf(world.getFlag(flag.getClass()));
         final String defaultValue = String.valueOf(this.globalFlagContainer.getFlag(flag.getClass()).getValue());
         MessageUtil.sendMessage(
                 sender,
